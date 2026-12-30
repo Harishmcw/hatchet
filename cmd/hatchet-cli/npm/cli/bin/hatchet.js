@@ -8,6 +8,7 @@ const platforms = {
   'darwin-x64': '@hatchet-dev/cli-darwin-x64',
   'linux-arm64': '@hatchet-dev/cli-linux-arm64',
   'linux-x64': '@hatchet-dev/cli-linux-x64',
+  'win32-arm64': '@hatchet-dev/cli-win32-arm64',
   'win32-x64': '@hatchet-dev/cli-win32-x64',
 };
 

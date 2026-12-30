@@ -15,6 +15,7 @@ const platforms = [
   { goos: 'darwin', goarch: 'amd64', os: 'darwin', cpu: 'x64', name: 'cli-darwin-x64' },
   { goos: 'linux', goarch: 'arm64', os: 'linux', cpu: 'arm64', name: 'cli-linux-arm64' },
   { goos: 'linux', goarch: 'amd64', os: 'linux', cpu: 'x64', name: 'cli-linux-x64' },
+  { goos: 'windows', goarch: 'arm64', os: 'win32', cpu: 'arm64', name: 'cli-win32-arm64' },
   { goos: 'windows', goarch: 'amd64', os: 'win32', cpu: 'x64', name: 'cli-win32-x64' },
 ];
 

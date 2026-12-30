@@ -21,10 +21,6 @@ builds:
       - arm64
     goamd64:
       - v1
-    # Skip unsupported combinations
-    ignore:
-      - goos: windows
-        goarch: arm64
     ldflags:
       - -s -w
       - -X github.com/hatchet-dev/hatchet/cmd/hatchet-cli/cli.Version={{.Version}}

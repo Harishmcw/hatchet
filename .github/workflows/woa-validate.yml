@@ -73,7 +73,9 @@ jobs:
           test "$(node -p process.arch)" = "${{ matrix.arch }}"
           npm i -g --omit=optional ./hatchet-dev-cli-0.0.0-woa.tgz ./hatchet-dev-cli-win32-${{ matrix.arch }}-0.0.0-woa.tgz
           exe="$(npm root -g)/@hatchet-dev/cli-win32-${{ matrix.arch }}/bin/hatchet.exe"
-          file "$exe" | tee /dev/stderr | grep -q "${{ matrix.file_arch }}"
+          info="$(file "$exe")"
+          echo "$info"
+          [[ "$info" == *"${{ matrix.file_arch }}"* ]]
           command -v hatchet
           hatchet --version
           hatchet --help

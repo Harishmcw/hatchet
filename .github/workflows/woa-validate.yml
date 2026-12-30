@@ -1,0 +1,79 @@
+name: woa-validate
+# Fork-only check of the Windows CLI packages. Not for upstream.
+on:
+  push:
+    branches: [test-ci]
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+        with:
+          go-version-file: go.mod
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "24"
+      - uses: pnpm/action-setup@fc06bc1257f339d1d5d8b3a19a8cae5388b55320 # v5.0.0
+        with:
+          version: 10.34.9
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.14"
+      - uses: goreleaser/goreleaser-action@a4f02ab5355a589de60d917a659ce617ed19b3de # v7.3.0
+        with:
+          distribution: goreleaser
+          version: "~> v2"
+          args: release --snapshot --clean --skip=sbom,publish
+          workdir: cmd/hatchet-cli
+      - name: Assemble and pack npm packages
+        run: |
+          node cmd/hatchet-cli/npm/build.mjs 0.0.0-woa cmd/hatchet-cli/dist npm-out
+          mkdir tarballs
+          cd tarballs
+          npm pack ../npm-out/cli ../npm-out/cli-win32-x64 ../npm-out/cli-win32-arm64
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: tarballs
+          path: tarballs/
+          retention-days: 1
+
+  install:
+    needs: package
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            arch: x64
+            file_arch: x86-64
+          - os: windows-11-arm
+            arch: arm64
+            file_arch: ARM64
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "24"
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: tarballs
+      - name: Install and run
+        run: |
+          set -euo pipefail
+          test "$(node -p process.arch)" = "${{ matrix.arch }}"
+          npm i -g --omit=optional ./hatchet-dev-cli-0.0.0-woa.tgz ./hatchet-dev-cli-win32-${{ matrix.arch }}-0.0.0-woa.tgz
+          exe="$(npm root -g)/@hatchet-dev/cli-win32-${{ matrix.arch }}/bin/hatchet.exe"
+          file "$exe" | tee /dev/stderr | grep -q "${{ matrix.file_arch }}"
+          command -v hatchet
+          hatchet --version
+          hatchet --help
